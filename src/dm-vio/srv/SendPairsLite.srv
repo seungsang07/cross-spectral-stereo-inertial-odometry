@@ -1,0 +1,12 @@
+string model
+sensor_msgs/Image rgb_image
+sensor_msgs/Image thermal_image
+int32[] sel_x
+int32[] sel_y
+---
+bool accepted
+# q_idx[i]: index into the query points, -1 if unmatched
+int32[] q_idx
+# thermal match coordinates
+float32[] mk1_x
+float32[] mk1_y

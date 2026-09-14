@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<package format="2">
+
+  <name>dmvio</name>
+  <version>0.0.1</version>
+  <description>
+    DM-VIO / DSO based visual-inertial odometry library for the odd-eye RGB-thermal rig, with the matcher service definitions.
+  </description>
+  <license>BSD-3-Clause</license>
+
+  <maintainer email="you@example.com">Your Name</maintainer>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <build_depend>roscpp</build_depend>
+  <build_depend>rospy</build_depend>
+  <build_depend>sensor_msgs</build_depend>
+  <build_depend>cv_bridge</build_depend>
+  <build_depend>message_generation</build_depend>
+
+  <exec_depend>roscpp</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>message_runtime</exec_depend>
+
+  <depend>eigen</depend>
+  <depend>opencv</depend>
+
+  <export>
+  </export>
+</package>
+

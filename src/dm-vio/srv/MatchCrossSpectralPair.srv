@@ -1,0 +1,33 @@
+# Cross-spectral matching: rectified RGB/thermal pair in, point correspondences out.
+# The RoMa matcher (oddeye_matcher) uses full mode and fills only the RGB -> THM direction.
+# The VIO client reads `accepted`, the mk0_*_rgb / mk1_*_rgb arrays and mconf_rgb; empty arrays are normal.
+# mk0 is the query point, mk1 its match; the _rgb / _thm suffix names the query image.
+
+string model                     # matcher model key, "roma" by default
+sensor_msgs/Image rgb_image      # rectified RGB, mono8
+sensor_msgs/Image thermal_image  # rectified thermal, mono8 or mono16
+
+# Query points; leave empty for full mode (RoMa ignores them).
+int32[] sel_x_rgb
+int32[] sel_y_rgb
+int32[] sel_x_thm
+int32[] sel_y_thm
+
+---
+bool accepted
+
+# RGB -> THM, the only direction the VIO uses; indices pair with mk0_*_rgb.
+int32[] q_idx_rgb    # request query index in sel mode, 0..N-1 in full mode
+float32[] mk1_x_rgb  # matched thermal point
+float32[] mk1_y_rgb
+float32[] mconf_rgb  # match confidence, one entry per match
+
+# THM -> RGB, not filled by the RoMa matcher.
+int32[] q_idx_thm
+float32[] mk1_x_thm
+float32[] mk1_y_thm
+
+float32[] mk0_x_rgb  # RGB query point
+float32[] mk0_y_rgb
+float32[] mk0_x_thm  # THM query point
+float32[] mk0_y_thm

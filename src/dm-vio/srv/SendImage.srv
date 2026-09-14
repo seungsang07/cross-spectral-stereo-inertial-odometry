@@ -1,0 +1,10 @@
+sensor_msgs/Image rgb_image
+sensor_msgs/Image thermal_image
+float32[]  sel_x
+float32[]  sel_y
+string           model          # "roma" / "sp_lg"
+
+---
+bool accepted
+float32[] depth
+

@@ -1,0 +1,110 @@
+/**
+* This file is part of DSO.
+*
+* Copyright 2016 Technical University of Munich and Intel.
+* Developed by Jakob Engel <engelj at in dot tum dot de>,
+* for more information see <http://vision.in.tum.de/dso>.
+* If you use this code, please cite the respective publications as
+* listed on the above website.
+*
+* DSO is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* DSO is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with DSO. If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#pragma once
+
+#include "util/NumType.h"
+ 
+#include "FullSystem/HessianBlocks.h"
+namespace dso
+{
+
+struct ImmaturePointTemporaryResidual
+{
+public:
+	ResState state_state;
+	double state_energy;
+	ResState state_NewState;
+	double state_NewEnergy;
+	FrameHessian* target;
+};
+
+enum ImmaturePointStatus {
+	IPS_GOOD=0,					// traced well and good
+	IPS_OOB,					// OOB: end tracking & marginalize!
+	IPS_OUTLIER,				// energy too high: if happens again: outlier!
+	IPS_SKIPPED,				// traced well and good (but not actually traced).
+	IPS_BADCONDITION,			// not traced because of bad condition.
+	IPS_UNINITIALIZED};			// not even traced once.
+
+class ImmaturePoint
+{
+public:
+	EIGEN_MAKE_ALIGNED_OPERATOR_NEW;
+	float color[MAX_RES_PER_POINT];
+	float weights[MAX_RES_PER_POINT];
+
+	// 0: no stereo info; negative: stereo seed only; positive: anchor prior.
+	float idepth_matched=0.0f;
+
+	// Motion-derived inverse-depth hint for initialization only, never a metric prior; 0 disables.
+	float idepth_hint=0.0f;
+
+	Mat22f gradH;
+	Vec2f gradH_ev;
+	Mat22f gradH_eig;
+	float energyTH;
+
+	float depth[MAX_RES_PER_POINT];
+	float weights_depth[MAX_RES_PER_POINT];
+	Mat22f gradH_depth;
+
+	float energyTHDepth;
+
+	float u,v;
+	FrameHessian* host;
+	int idxInImmaturePoints;
+
+	float quality;
+
+	float my_type;
+
+	float idepth_min;
+	float idepth_max;
+
+	int cam_id; // camera index (RGB or THERMAL)
+	int numTraced=0;
+	int baselineOKCount=0;
+
+	ImmaturePoint(int u_, int v_, FrameHessian* host_, float type, CalibHessian* HCalib, int cam_id);
+	~ImmaturePoint();
+
+	ImmaturePointStatus traceOnPerCam(FrameHessian* frame,const Mat33f &hostToFrame_KRKi, const Vec3f &hostToFrame_Kt, const Vec2f& hostToFrame_affine, CalibHessian* HCalib, bool debugPrint, int cam_id);
+
+	ImmaturePointStatus lastTraceStatus;
+	Vec2f lastTraceUV;
+	float lastTracePixelInterval;
+
+	float idepth_GT;
+
+	double linearizeResidual(
+			CalibHessian *  HCalib, const float outlierTHSlack,
+			ImmaturePointTemporaryResidual* tmpRes,
+			float &Hdd, float &bd,
+			float idepth);
+
+private:
+};
+
+}
+

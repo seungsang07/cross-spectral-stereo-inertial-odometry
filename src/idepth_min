@@ -1,0 +1,23 @@
+dm-vio/src/dso/README.md:		sudo apt-get install libsuitesparse-dev libeigen3-dev libboost-all-dev
+dm-vio/src/dso/README.md:	sudo apt-get install libopencv-dev
+dm-vio/src/dso/README.md:	sudo apt-get install zlib1g-dev
+dm-vio/src/dso/FullSystem/FullSystem.cpp:		if(!std::isfinite(pt->energyTH)) { delete pt; continue; }
+dm-vio/src/dso/FullSystem/FullSystem.cpp:		// pt->idepth_max=pt->idepth_min=1;
+dm-vio/src/dso/FullSystem/FullSystem.cpp:		pt->idepth_min = 1 / (point->mdepth+0.1);
+dm-vio/src/dso/FullSystem/FullSystem.cpp:		pt->idepth_max = 1 / (point->mdepth-0.1);
+dm-vio/src/dso/FullSystem/FullSystem.cpp:			impt->idepth_fromSensor = 1.0/newFrame->dDepth[0][i];
+dm-vio/src/dso/FullSystem/FullSystem.cpp:			// float depth=impt->idepth_fromSensor;
+dm-vio/src/dso/FullSystem/FullSystem.cpp:			// std::cout << "impt->idepth_fromSensor: " << impt->idepth_fromSensor << std::endl;
+dm-vio/src/dso/FullSystem/FullSystem.cpp:			impt->idepth_fromSensor = -1;
+dm-vio/src/dso/FullSystem/FullSystem.cpp:		if(!std::isfinite(impt->energyTH)) delete impt;
+dm-vio/README.md:    sudo apt-get install cmake libsuitesparse-dev libeigen3-dev libboost-all-dev libyaml-cpp-dev
+dm-vio/README.md:	sudo apt-get install libopencv-dev
+Binary file dm-vio/.git/objects/pack/pack-fbc886da75f797460ecebddbc795f6b3fb37b5b0.pack matches
+Binary file dm-vio/build/CMakeFiles/dmvio.dir/src/IMUInitialization/IMUInitializerStates.cpp.o matches
+Binary file dm-vio/build/CMakeFiles/dmvio.dir/src/IMUInitialization/CoarseIMUInitOptimizer.cpp.o matches
+Binary file dm-vio/build/CMakeFiles/dmvio.dir/src/IMU/BAIMULogic.cpp.o matches
+Binary file dm-vio/build/lib/libdmvio.a matches
+Binary file dm-vio/build/bin/dmvio_dataset matches
+dm-vio/doc/RealsenseLiveVersion.md:    sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 0AD9A3000D97B6C9
+dm-vio/doc/RealsenseLiveVersion.md:    sudo apt-get update
+dm-vio-ros/README.md:    sudo apt-get install ros-$ROS_DISTRO-realsense2-camera

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>oddeye_matcher</name>
+  <version>0.0.1</version>
+  <description>
+    Cross-spectral (RGB-thermal) matcher for the odd-eye VIO. Serves /match_cross_spectral_pair
+    (dmvio/MatchCrossSpectralPair) with a traced RoMa model, and provides the launch-prefix that
+    starts the odometry once the matcher has warmed up.
+  </description>
+  <license>Apache-2.0</license>
+
+  <maintainer email="you@example.com">Your Name</maintainer>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <exec_depend>dmvio</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>rosgraph</exec_depend>
+  <exec_depend>rosservice</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>roslaunch</exec_depend>
+
+  <export>
+  </export>
+</package>

@@ -1,0 +1,54 @@
+#!/usr/bin/python3
+"""launch-prefix that holds a node back until the cross-spectral matcher is serving.
+
+The matcher advertises /match_cross_spectral_pair only after its warm-up, so "serving" means
+"warmed up". Once the service answers, this process changes to --cwd and execs the wrapped
+command, so the node keeps this PID and roslaunch's signals reach it directly.
+
+usage: wait_for_matcher [--cwd DIR] [--poll SEC] [--] COMMAND [ARG...]
+"""
+
+import argparse
+import os
+import sys
+import time
+
+from oddeye_matcher.service_probe import MATCH_SERVICE, live_matcher_uri
+
+LOG_EVERY_S = 10.0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--cwd", help="working directory for COMMAND (the odometry writes result.txt etc. there)")
+    parser.add_argument("--poll", type=float, default=0.5, help="seconds between service probes")
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        parser.error("no command given")
+
+    start = last_log = time.monotonic()
+    uri = live_matcher_uri()
+    if uri is None:
+        print(f"[wait_for_matcher] waiting for {MATCH_SERVICE} (matcher warm-up)...", flush=True)
+    while uri is None:
+        time.sleep(args.poll)
+        now = time.monotonic()
+        if now - last_log >= LOG_EVERY_S:
+            print(f"[wait_for_matcher] still waiting for {MATCH_SERVICE} ({now - start:.0f} s)", flush=True)
+            last_log = now
+        uri = live_matcher_uri()
+    print(f"[wait_for_matcher] matcher is serving at {uri} (waited {time.monotonic() - start:.1f} s); "
+          f"starting {os.path.basename(command[0])}", flush=True)
+
+    if args.cwd:
+        os.chdir(args.cwd)
+    os.execvp(command[0], command)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(0)

@@ -1,0 +1,42 @@
+# IMU noise
+accelerometer_noise_density: 0.10200528
+gyroscope_noise_density:     4.120916e-02
+accelerometer_random_walk:   9.8082e-04
+gyroscope_random_walk:       3.8785e-04
+integration_sigma: 0.316227
+
+# Frame skipping
+maxSkipFramesVisualOnlyMode: 1
+maxSkipFramesVisualInertial: 2
+skipFramesVisualOnlyDelay: 15
+minQueueSizeForSkipping: 2
+maxTimeBetweenInitFrames: 1.5
+
+# IMU initialization (uncertainty thresholds are gravity-direction variances in rad^2)
+init_pgba_skipFirstKFs: 1
+init_requestFullResetNormalizedErrorThreshold: 5
+init_coarseScaleUncertaintyThresh: 0.01
+init_pgba_scaleUncertaintyThresh: 0.005
+init_pgba_reinitScaleUncertaintyThresh: 0.002
+normalizeCamSize: 0.6
+
+# Metric stereo frontend: DSO->IMU scale fixed to 1
+setting_imuMetricFrame: true
+setting_weightDSOCoarse: 0.1
+setting_useIMU: true
+setting_use_depth: false
+setting_color_pointCloud: false
+
+# Runtime (command line arguments override these)
+nogui: false
+mode: 1                # photometric: 0 calibrated, 1 none, 2 perfect images, 3 vignette only
+preset: 1              # 0/1 default quality (1 real-time), 2/3 fast
+setting_maxFrames: 7   # sliding window size, applied after the preset
+quiet: true
+nomt: false
+
+# Cameras
+camera_mode: 2         # 0 mono RGB, 1 mono thermal, 2 RGB-thermal, 3 RGB-RGB stereo
+Camera_list: "cam_0,cam_1"
+Topic_img0: /left/image_color
+Topic_img1: /thermal_14bit_right/image_raw

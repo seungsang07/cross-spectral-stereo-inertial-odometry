@@ -1,0 +1,32 @@
+<launch>
+  <!-- Odd-eye VIO in one command:
+
+         roslaunch oddeye_ros oddeye.launch
+
+       1. Starts the cross-spectral matcher (oddeye_matcher/matcher.launch). If a matcher is
+          already serving /match_cross_spectral_pair, that one is reused and nothing new is loaded.
+       2. Holds the odometry node back until the matcher has finished its warm-up (the service
+          answers), then starts it. -->
+
+  <!-- Paths are relative to this file; $(find oddeye_ros) would resolve to devel/share. -->
+  <arg name="workspace" default="$(dirname)/../../.."/>
+  <arg name="config_dir" default="$(arg workspace)/config"/>
+  <arg name="calib" default="$(arg config_dir)/camera0.txt"/>
+  <arg name="calib0" default="$(arg config_dir)/camera0.txt"/>
+  <arg name="calib1" default="$(arg config_dir)/camera1.txt"/>
+  <arg name="imu_calib" default="$(arg config_dir)/camchain.yaml"/>
+  <arg name="settings_file" default="$(arg config_dir)/settings.yaml"/>
+  <!-- Extra key=value arguments for the node. They override settings.yaml. -->
+  <arg name="extra_args" default=""/>
+  <!-- The node writes result.txt into its working directory. Default: the workspace root. -->
+  <arg name="output_dir" default="$(arg workspace)"/>
+  <arg name="matcher_python" default="python3"/>
+
+  <include file="$(find oddeye_matcher)/launch/matcher.launch">
+    <arg name="python" value="$(arg matcher_python)"/>
+  </include>
+
+  <node pkg="oddeye_ros" type="node" name="oddeye" output="screen"
+        launch-prefix="$(find oddeye_matcher)/scripts/wait_for_matcher --cwd $(arg output_dir) --"
+        args="calib=$(arg calib) calib0=$(arg calib0) calib1=$(arg calib1) imuCalib=$(arg imu_calib) settingsFile=$(arg settings_file) $(arg extra_args)"/>
+</launch>

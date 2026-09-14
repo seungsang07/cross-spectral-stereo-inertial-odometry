@@ -1,0 +1,16 @@
+<launch>
+  <!-- Cross-spectral matcher service (/match_cross_spectral_pair).
+
+       The service is advertised only after the warm-up finishes. If another matcher already
+       answers it, this node exits right away without loading the model, so the running matcher
+       keeps serving. -->
+
+  <!-- Interpreter with torch + CUDA. The node script does not pick one itself. -->
+  <arg name="python" default="python3"/>
+  <arg name="weights" default="$(find oddeye_matcher)/weights/roma_traced_448_672.pt"/>
+
+  <node pkg="oddeye_matcher" type="matcher.py" name="cross_spectral_matcher" output="screen"
+        launch-prefix="$(arg python)">
+    <param name="weights" value="$(arg weights)"/>
+  </node>
+</launch>

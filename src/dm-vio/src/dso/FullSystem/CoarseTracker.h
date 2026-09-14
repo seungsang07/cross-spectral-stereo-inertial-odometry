@@ -1,0 +1,234 @@
+/**
+* This file is part of DSO, written by Jakob Engel.
+* It has been modified by Lukas von Stumberg for the inclusion in DM-VIO (http://vision.in.tum.de/dm-vio).
+*
+* Copyright 2022 Lukas von Stumberg <lukas dot stumberg at tum dot de>
+* Copyright 2016 Technical University of Munich and Intel.
+* Developed by Jakob Engel <engelj at in dot tum dot de>,
+* for more information see <http://vision.in.tum.de/dso>.
+* If you use this code, please cite the respective publications as
+* listed on the above website.
+*
+* DSO is free software: you can redistribute it and/or modify
+* it under the terms of the GNU General Public License as published by
+* the Free Software Foundation, either version 3 of the License, or
+* (at your option) any later version.
+*
+* DSO is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+* GNU General Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with DSO. If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#pragma once
+
+#include "util/NumType.h"
+#include "vector"
+#include <math.h>
+#include "util/settings.h"
+#include "OptimizationBackend/MatrixAccumulators.h"
+#include "IOWrapper/Output3DWrapper.h"
+
+#include "IMU/IMUIntegration.hpp"
+
+namespace dso
+{
+struct CalibHessian;
+struct FrameHessian;
+struct PointFrameResidual;
+
+class CoarseTracker {
+public:
+	EIGEN_MAKE_ALIGNED_OPERATOR_NEW;
+
+	CoarseTracker(int w, int h, dmvio::IMUIntegration &imuIntegration);
+	~CoarseTracker();
+
+	bool trackNewestCoarse(
+			FrameHessian* newFrameHessian,
+			SE3 &lastToNew_out, AffLight &aff_g2l_out,
+			int coarsestLvl, Vec5 minResForAbort,
+			IOWrap::Output3DWrapper* wrap=0);
+
+	void makeCoarseDepthForFirstFrame(FrameHessian* fh);
+
+	void setCTRefForFirstFrame(std::vector<FrameHessian *> frameHessians);
+
+	void setCoarseTrackingRef(
+			std::vector<FrameHessian*> frameHessians);
+
+	void makeK(
+			CalibHessian* HCalib);
+	
+	bool debugPrint, debugPlot;
+
+	Mat33f K[PYR_LEVELS];
+	Mat33f Ki[PYR_LEVELS];
+	float fx[PYR_LEVELS];
+	float fy[PYR_LEVELS];
+	float fxi[PYR_LEVELS];
+	float fyi[PYR_LEVELS];
+	float cx[PYR_LEVELS];
+	float cy[PYR_LEVELS];
+	float cxi[PYR_LEVELS];
+	float cyi[PYR_LEVELS];
+	int w[PYR_LEVELS];
+	int h[PYR_LEVELS];
+
+	Mat33f K_cam[MAX_CAM_NUM][PYR_LEVELS];
+	Mat33f Ki_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float fx_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float fy_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float fxi_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float fyi_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float cx_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float cy_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float cxi_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float cyi_cam[MAX_CAM_NUM][PYR_LEVELS];
+
+	void debugPlotIDepthMapPerCam(float* minID_pt, float* maxID_pt, std::vector<IOWrap::Output3DWrapper*> &wraps, int numActiveCams);
+
+	// Level-0 inverse depth map for the Pangolin depth image; never writes idepth_cam.
+	void buildVizDepthMap(std::vector<FrameHessian*> frameHessians, int numActiveCams);
+	// One camera's map for an explicit cohort selection; counts gets per-cohort totals.
+	void fillVizDepthMap(const std::vector<FrameHessian*>& frameHessians, int cam_id, bool showGradient,
+	                     bool showSeed, bool showPrior, std::vector<float>& idepth, int* counts) const;
+	std::vector<float> vizIdepth_cam[MAX_CAM_NUM];
+
+	FrameHessian* lastRef;
+	AffLight lastRef_aff_g2l;
+	FrameHessian* newFrame;
+	int refFrameID;
+
+	// act as pure output
+	Vec5 lastResiduals;
+	Vec3 lastFlowIndicators;
+	double firstCoarseRMSE;
+
+	int pc_n_cam[MAX_CAM_NUM][PYR_LEVELS];
+
+	int numTermsInWarped_cam[MAX_CAM_NUM];
+
+private:
+
+	void makeCoarseDepthL0(std::vector<FrameHessian*> frameHessians);
+
+	float* idepth[PYR_LEVELS];
+	float* weightSums[PYR_LEVELS];
+	float* weightSums_bak[PYR_LEVELS];
+
+	float* idepth_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float* weightSums_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float* weightSums_bak_cam[MAX_CAM_NUM][PYR_LEVELS];
+
+	Vec6 calcResAndGS(int lvl, Mat88 &H_out, Vec8 &b_out, const SE3 &refToNew, AffLight aff_g2l, float cutoffTH);
+	Vec6 calcResPerCam(int lvl, const SE3 &refToNew, AffLight aff_g2l, float cutoffTH, int numActiveCams);
+
+	void calcGSSSEPerCam(int lvl, Mat88 &H_out, Vec8 &b_out, const SE3 &refToNew, AffLight aff_g2l, int numActiveCams);
+
+	void calcGS(int lvl, Mat88 &H_out, Vec8 &b_out, const SE3 &refToNew, AffLight aff_g2l);
+
+	float* pc_u_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float* pc_v_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float* pc_idepth_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float* pc_color_cam[MAX_CAM_NUM][PYR_LEVELS];
+
+	float* pc_u[PYR_LEVELS];
+	float* pc_v[PYR_LEVELS];
+	float* pc_idepth[PYR_LEVELS];
+	float* pc_color[PYR_LEVELS];
+	int pc_n[PYR_LEVELS];
+
+	float* buf_warped_idepth;
+	float* buf_warped_u;
+	float* buf_warped_v;
+	float* buf_warped_dx;
+	float* buf_warped_dy;
+	float* buf_warped_residual;
+	float* buf_warped_weight;
+	float* buf_warped_refColor;
+	int buf_warped_n;
+
+	float* buf_warped_idepth_cam[MAX_CAM_NUM];
+	float* buf_warped_u_cam[MAX_CAM_NUM];
+	float* buf_warped_v_cam[MAX_CAM_NUM];
+	float* buf_warped_dx_cam[MAX_CAM_NUM];
+	float* buf_warped_dy_cam[MAX_CAM_NUM];
+	float* buf_warped_residual_cam[MAX_CAM_NUM];
+	float* buf_warped_weight_cam[MAX_CAM_NUM];
+	float* buf_warped_refColor_cam[MAX_CAM_NUM];
+	int buf_warped_n_cam[MAX_CAM_NUM];
+
+    float* buf_warped_depth_residual_cam[MAX_CAM_NUM];
+    float* buf_warped_depth_weight_cam[MAX_CAM_NUM];
+	int buf_warped_depth_n_cam[MAX_CAM_NUM];
+
+    std::vector<float*> ptrToDelete;
+	Accumulator9 acc;
+
+    dmvio::IMUIntegration &imuIntegration;
+
+};
+
+class CoarseDistanceMap {
+public:
+	EIGEN_MAKE_ALIGNED_OPERATOR_NEW;
+
+	CoarseDistanceMap(int w, int h);
+	~CoarseDistanceMap();
+
+	void makeDistanceMapPerCam(
+			std::vector<FrameHessian*> frameHessians,
+			FrameHessian* frame);
+
+	void makeDistanceMapPerCam(
+		std::vector<FrameHessian*> frameHessians,
+		FrameHessian* frame, 
+		int cam_id);
+
+	void makeK( CalibHessian* HCalib);
+
+	float* fwdWarpedIDDistFinal = nullptr;
+
+	Mat33f K[PYR_LEVELS];
+	Mat33f Ki[PYR_LEVELS];
+	float fx[PYR_LEVELS];
+	float fy[PYR_LEVELS];
+	float fxi[PYR_LEVELS];
+	float fyi[PYR_LEVELS];
+	float cx[PYR_LEVELS];
+	float cy[PYR_LEVELS];
+	float cxi[PYR_LEVELS];
+	float cyi[PYR_LEVELS];
+
+	Mat33f K_cam[MAX_CAM_NUM][PYR_LEVELS];
+	Mat33f Ki_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float fx_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float fy_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float fxi_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float fyi_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float cx_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float cy_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float cxi_cam[MAX_CAM_NUM][PYR_LEVELS];
+	float cyi_cam[MAX_CAM_NUM][PYR_LEVELS];
+
+	int w[PYR_LEVELS];
+	int h[PYR_LEVELS];
+
+	void addIntoDistFinal(int u, int v);
+
+private:
+
+	PointFrameResidual** coarseProjectionGrid;
+	int* coarseProjectionGridNum;
+	Eigen::Vector2i* bfsList1;
+	Eigen::Vector2i* bfsList2;
+
+	void growDistBFS(int bfsNum);
+};
+
+}
+

@@ -1,0 +1,16 @@
+/*
+!README.md
+!/.gitignore
+!/src/
+!/config/
+!/export.sh
+
+build/
+devel/
+log/
+__pycache__/
+*.pt
+*.o
+*.so
+*.a
+*.pt
